@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MBTI 职业性格测试</title>
+    <style>
+        /* ===== 全局重置 & 基础 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f5f7fa;
+            color: #1e293b;
+            min-height: 100vh;
+            padding: 16px 12px 30px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .app {
+            max-width: 480px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 20px 18px 28px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s;
+            min-height: 80vh;
+        }
+
+        /* ===== 通用 ===== */
+        .hidden {
+            display: none !important;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mt-16 {
+            margin-top: 16px;
+        }
+        .mt-24 {
+            margin-top: 24px;
+        }
+        .mb-12 {
+            margin-bottom: 12px;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eef2f6;
+            margin-bottom: 16px;
+        }
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: 0.5px;
+        }
+        .header-title span {
+            color: #3b82f6;
+        }
+        .header-progress {
+            font-size: 14px;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        /* ===== 进度条 ===== */
+        .progress-bar-wrap {
+            width: 100%;
+            height: 4px;
+            background: #e9edf2;
+            border-radius: 4px;
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        /* ===== 开始页 ===== */
+        .start-page {
+            padding: 12px 4px;
+        }
+        .start-page h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .start-page h1 small {
+            font-weight: 400;
+            font-size: 16px;
+            color: #64748b;
+            display: block;
+            margin-top: 2px;
+        }
+        .start-page .sub {
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.7;
+            margin: 16px 0 22px;
+            background: #f8fafc;
+            padding: 16px 18px;
+            border-radius: 16px;
+            border-left: 4px solid #3b82f6;
+        }
+        .start-page .sub strong {
+            color: #0f172a;
+        }
+        .start-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 18px 0 24px;
+        }
+        .start-features .item {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 14px 6px;
+            text-align: center;
+            font-size: 13px;
+            color: #334155;
+            font-weight: 500;
+        }
+        .start-features .item .num {
+            display: block;
+            font-size: 26px;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-bottom: 2px;
+        }
+
+        .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+            letter-spacing: 0.5px;
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+            background: #2563eb;
+        }
+        .btn-secondary {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #f1f5f9;
+            color: #1e293b;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn-secondary:active {
+            transform: scale(0.97);
+            background: #e2e8f0;
+        }
+
+        /* ===== 题目页 ===== */
+        .question-page {
+            padding: 2px 0;
+        }
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .q-number {
+            font-size: 14px;
+            font-weight: 600;
+            color: #3b82f6;
+            background: #eff6ff;
+            padding: 2px 14px;
+            border-radius: 30px;
+        }
+        .q-part {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        .q-text {
+            font-size: 17px;
+            font-weight: 500;
+            line-height: 1.6;
+            margin: 10px 0 18px;
+            color: #0f172a;
+            min-height: 50px;
+        }
+        .q-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .q-option {
+            display: block;
+            width: 100%;
+            padding: 16px 18px;
+            background: #f8fafc;
+            border: 2px solid #e9edf2;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #1e293b;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-weight: 500;
+            position: relative;
+        }
+        .q-option:active {
+            transform: scale(0.98);
+        }
+        .q-option .label {
+            display: inline-block;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-right: 8px;
+            background: #eff6ff;
+            padding: 0 10px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .q-option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        .q-option.selected .label {
+            background: #3b82f6;
+            color: #fff;
+        }
+
+        .q-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 22px;
+            gap: 12px;
+        }
+        .q-nav button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .q-nav button:active {
+            transform: scale(0.97);
+        }
+        .q-nav .prev {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .q-nav .prev:active {
+            background: #e2e8f0;
+        }
+        .q-nav .next {
+            background: #3b82f6;
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.2);
+        }
+        .q-nav .next:active {
+            background: #2563eb;
+        }
+        .q-nav .next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* ===== 结果页 ===== */
+        .result-page {
+            padding: 4px 0;
+        }
+        .result-badge {
+            text-align: center;
+            padding: 18px 0 12px;
+        }
+        .result-badge .type {
+            font-size: 42px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .result-badge .type-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+        .result-badge .type-sub {
+            font-size: 15px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .result-card {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 18px 18px 16px;
+            margin: 12px 0 16px;
+            border-left: 5px solid #3b82f6;
+        }
+        .result-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .result-card p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #334155;
+        }
+        .result-dimensions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 16px 0 18px;
+        }
+        .result-dimensions .dim {
+            background: #f1f5f9;
+            border-radius: 14px;
+            padding: 12px 10px;
+            text-align: center;
+        }
+        .result-dimensions .dim .pair {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .result-dimensions .dim .pair .hl {
+            color: #3b82f6;
+            font-weight: 800;
+        }
+        .result-dimensions .dim .scores {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .result-detail {
+            margin: 10px 0 16px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .result-detail::-webkit-scrollbar {
+            width: 4px;
+        }
+        .result-detail::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+        .result-detail h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 14px 0 4px;
+        }
+        .result-detail h4:first-child {
+            margin-top: 0;
+        }
+        .result-detail ul {
+            padding-left: 18px;
+            margin: 6px 0 10px;
+        }
+        .result-detail ul li {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #334155;
+            margin-bottom: 3px;
+        }
+        .result-detail p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .btn-restart {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #f1f5f9;
+            color: #1e293b;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 8px;
+        }
+        .btn-restart:active {
+            transform: scale(0.97);
+            background: #e2e8f0;
+        }
+
+        /* ===== Toast / 提示 ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* ===== 响应式微调 ===== */
+        @media (max-width: 400px) {
+            .app {
+                padding: 16px 12px 20px;
+            }
+            .start-features {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 6px;
+            }
+            .start-features .item {
+                font-size: 12px;
+                padding: 10px 4px;
+            }
+            .start-features .item .num {
+                font-size: 22px;
+            }
+            .q-text {
+                font-size: 16px;
+            }
+            .q-option {
+                font-size: 14px;
+                padding: 14px 14px;
+            }
+            .result-badge .type {
+                font-size: 34px;
+            }
+        }
+        @media (min-width: 600px) {
+            body {
+                padding: 30px 20px;
+                align-items: center;
+            }
+            .app {
+                padding: 30px 28px;
+                border-radius: 32px;
+            }
+            .q-option:hover {
+                border-color: #b3c7f0;
+            }
+        }
+
+        /* 禁用滚动穿透（modal 效果） */
+        .no-scroll {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app" id="app">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-title">MBTI<span>·</span>测</div>
+            <div class="header-progress" id="headerProgress">0 / 93</div>
+        </div>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+
+        <!-- ===== 开始页 ===== -->
+        <div id="startPage" class="start-page">
+            <h1>性格罗盘 <small>MBTI 职业性格测试</small></h1>
+            <div class="sub">
+                <strong>📋 93 道题 · 约 18 分钟</strong><br>
+                诚实作答，没有对错。结果展示你的性格倾向，而非知识技能。
+            </div>
+            <div class="start-features">
+                <div class="item"><span class="num">4</span>维度</div>
+                <div class="item"><span class="num">16</span>类型</div>
+                <div class="item"><span class="num">93</span>题</div>
+            </div>
+            <button class="btn-primary" id="startBtn">开始测试 →</button>
+            <div style="margin-top:14px;font-size:13px;color:#94a3b8;text-align:center;">基于 Myers-Briggs 类型指标</div>
+        </div>
+
+        <!-- ===== 题目页 ===== -->
+        <div id="questionPage" class="question-page hidden">
+            <div class="q-header">
+                <span class="q-number" id="qNumber">第 1 题</span>
+                <span class="q-part" id="qPart">第一部分</span>
+            </div>
+            <div class="q-text" id="qText">加载题目...</div>
+            <div class="q-options" id="qOptions"></div>
+            <div class="q-nav">
+                <button class="prev" id="prevBtn">← 上一题</button>
+                <button class="next" id="nextBtn">下一题 →</button>
+            </div>
+        </div>
+
+        <!-- ===== 结果页 ===== -->
+        <div id="resultPage" class="result-page hidden">
+            <div class="result-badge">
+                <div class="type" id="resultType">——</div>
+                <div class="type-name" id="resultTypeName">——</div>
+                <div class="type-sub" id="resultTypeSub">——</div>
+            </div>
+            <div class="result-card">
+                <h3>🧠 核心特质</h3>
+                <p id="resultSummary">——</p>
+            </div>
+            <div class="result-dimensions" id="resultDims"></div>
+            <div class="result-detail" id="resultDetail"></div>
+            <button class="btn-restart" id="restartBtn">🔄 重新测试</button>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  1. 题目数据 (93 题)
+        // ================================================================
+        const QUESTIONS = [
+            // ---- 第一部分 (1-26) ----
+            { id: 1, text: '当你要外出一整天，你会', A: '计划你要做什么和在什么时候做', B: '说去就去', typeA: 'J', typeB: 'P' },
+            { id: 2, text: '你认为自己是一个', A: '较为随兴所至的人', B: '较为有条理的人', typeA: 'P', typeB: 'J' },
+            { id: 3, text: '假如你是一位老师，你会选教', A: '以事实为主的课程', B: '涉及理论的课程', typeA: 'S', typeB: 'N' },
+            { id: 4, text: '你通常', A: '与人容易混熟', B: '比较沉静或矜持', typeA: 'E', typeB: 'I' },
+            { id: 5, text: '一般来说，你和哪些人比较合得来？', A: '富于想象力的人', B: '现实的人', typeA: 'N', typeB: 'S' },
+            { id: 6, text: '你是否经常让', A: '你的情感支配你的理智', B: '你的理智主宰你的情感', typeA: 'F', typeB: 'T' },
+            { id: 7, text: '处理许多事情上，你会喜欢', A: '凭兴所至行事', B: '按照计划行事', typeA: 'P', typeB: 'J' },
+            { id: 8, text: '你是否', A: '容易让人了解', B: '难于让人了解', typeA: 'E', typeB: 'I' },
+            { id: 9, text: '按照程序表做事，', A: '合你心意', B: '令你感到束缚', typeA: 'J', typeB: 'P' },
+            { id: 10, text: '当你有一份特别的任务，你会喜欢', A: '开始前小心组织计划', B: '边做边找须做什么', typeA: 'J', typeB: 'P' },
+            { id: 11, text: '在大多数情况下，你会选择', A: '顺其自然', B: '按程序表做事', typeA: 'P', typeB: 'J' },
+            { id: 12, text: '大多数人会说你是一个', A: '重视自我隐私的人', B: '非常坦率开放的人', typeA: 'I', typeB: 'E' },
+            { id: 13, text: '你宁愿被人认为是一个', A: '实事求是的人', B: '机灵的人', typeA: 'S', typeB: 'N' },
+            { id: 14, text: '在一大群人当中，通常是', A: '你介绍大家认识', B: '别人介绍你', typeA: 'E', typeB: 'I' },
+            { id: 15, text: '你会跟哪些人做朋友？', A: '常提出新注意的', B: '脚踏实地的', typeA: 'N', typeB: 'S' },
+            { id: 16, text: '你倾向', A: '重视感情多于逻辑', B: '重视逻辑多于感情', typeA: 'F', typeB: 'T' },
+            { id: 17, text: '你比较喜欢', A: '坐观事情发展才作计划', B: '很早就作计划', typeA: 'P', typeB: 'J' },
+            { id: 18, text: '你喜欢花很多的时间', A: '一个人独处', B: '合别人在一起', typeA: 'I', typeB: 'E' },
+            { id: 19, text: '与很多人一起会', A: '令你活力倍增', B: '常常令你心力憔悴', typeA: 'E', typeB: 'I' },
+            { id: 20, text: '你比较喜欢', A: '很早便把约会、社交聚集等事情安排妥当', B: '无拘无束，看当时有什么好玩就做什么', typeA: 'J',
+            typeB: 'P' },
+            { id: 21, text: '计划一个旅程时，你较喜欢', A: '大部分的时间都是跟当天的感觉行事', B: '事先知道大部分的日子会做什么', typeA: 'P',
+                typeB: 'J' },
+            { id: 22, text: '在社交聚会中，你', A: '有时感到郁闷', B: '常常乐在其中', typeA: 'I', typeB: 'E' },
+            { id: 23, text: '你通常', A: '和别人容易混熟', B: '趋向自处一隅', typeA: 'E', typeB: 'I' },
+            { id: 24, text: '哪些人会更吸引你？', A: '一个思想敏捷及非常聪颖的人', B: '实事求是，具丰富常识的人', typeA: 'N', typeB: 'S' },
+            { id: 25, text: '在日常工作中，你会', A: '颇为喜欢处理迫使你分秒必争的突发', B: '通常预先计划，以免要在压力下工作', typeA: 'P',
+            typeB: 'J' },
+            { id: 26, text: '你认为别人一般', A: '要花很长时间才认识你', B: '用很短的时间便认识你', typeA: 'I', typeB: 'E' },
+
+            // ---- 第二部分 (27-58) ----
+            { id: 27, text: '在下列每一对词语中，哪一个词语更合你心意？', A: '注重隐私', B: '坦率开放', typeA: 'I', typeB: 'E' },
+            { id: 28, text: '', A: '预先安排的', B: '无计划的', typeA: 'J', typeB: 'P' },
+            { id: 29, text: '', A: '抽象', B: '具体', typeA: 'N', typeB: 'S' },
+            { id: 30, text: '', A: '温柔', B: '坚定', typeA: 'F', typeB: 'T' },
+            { id: 31, text: '', A: '思考', B: '感受', typeA: 'T', typeB: 'F' },
+            { id: 32, text: '', A: '事实', B: '意念', typeA: 'S', typeB: 'N' },
+            { id: 33, text: '', A: '冲动', B: '决定', typeA: 'P', typeB: 'J' },
+            { id: 34, text: '', A: '热衷', B: '文静', typeA: 'E', typeB: 'I' },
+            { id: 35, text: '', A: '文静', B: '外向', typeA: 'I', typeB: 'E' },
+            { id: 36, text: '', A: '有系统', B: '随意', typeA: 'J', typeB: 'P' },
+            { id: 37, text: '', A: '理论', B: '肯定', typeA: 'N', typeB: 'S' },
+            { id: 38, text: '', A: '敏感', B: '公正', typeA: 'F', typeB: 'T' },
+            { id: 39, text: '', A: '令人信服', B: '感人的', typeA: 'T', typeB: 'F' },
+            { id: 40, text: '', A: '声明', B: '概念', typeA: 'S', typeB: 'N' },
+            { id: 41, text: '', A: '不受约束', B: '预先安排', typeA: 'P', typeB: 'J' },
+            { id: 42, text: '', A: '矜持', B: '健谈', typeA: 'I', typeB: 'E' },
+            { id: 43, text: '', A: '有条不紊', B: '不拘小节', typeA: 'J', typeB: 'P' },
+            { id: 44, text: '', A: '意念', B: '实况', typeA: 'N', typeB: 'S' },
+            { id: 45, text: '', A: '同情怜悯', B: '远见', typeA: 'F', typeB: 'T' },
+            { id: 46, text: '', A: '利益', B: '祝福', typeA: 'T', typeB: 'F' },
+            { id: 47, text: '', A: '务实的', B: '理论的', typeA: 'S', typeB: 'N' },
+            { id: 48, text: '', A: '朋友不多', B: '朋友众多', typeA: 'I', typeB: 'E' },
+            { id: 49, text: '', A: '有系统', B: '即兴', typeA: 'J', typeB: 'P' },
+            { id: 50, text: '', A: '富想象的', B: '以事论事', typeA: 'N', typeB: 'S' },
+            { id: 51, text: '', A: '亲切的', B: '客观的', typeA: 'F', typeB: 'T' },
+            { id: 52, text: '', A: '客观的', B: '热情的', typeA: 'T', typeB: 'F' },
+            { id: 53, text: '', A: '建造', B: '发明', typeA: 'S', typeB: 'N' },
+            { id: 54, text: '', A: '文静', B: '爱合群', typeA: 'I', typeB: 'E' },
+            { id: 55, text: '', A: '理论', B: '事实', typeA: 'N', typeB: 'S' },
+            { id: 56, text: '', A: '富同情', B: '合逻辑', typeA: 'F', typeB: 'T' },
+            { id: 57, text: '', A: '具分析力', B: '多愁善感', typeA: 'T', typeB: 'F' },
+            { id: 58, text: '', A: '合情合理', B: '令人着迷', typeA: 'S', typeB: 'N' },
+
+            // ---- 第三部分 (59-78) ----
+            { id: 59, text: '当你要在一个星期内完成一个大项目，你在开始的时候会', A: '把要做的不同工作依次列出', B: '马上动工', typeA: 'J',
+            typeB: 'P' },
+            { id: 60, text: '在社交场合中，你经常会感到', A: '与某些人很难打开话匣儿和保持对话', B: '与多数人都能从容地长谈', typeA: 'I',
+                typeB: 'E' },
+            { id: 61, text: '要做许多人也做的事，你比较喜欢', A: '按照一般认可的方法去做', B: '构想一个自己的想法', typeA: 'S', typeB: 'N' },
+            { id: 62, text: '你刚认识的朋友能否说出你的兴趣？', A: '马上可以', B: '要待他们真正了解你之后才可以', typeA: 'E', typeB: 'I' },
+            { id: 63, text: '你通常较喜欢的科目是', A: '讲授概念和原则的', B: '讲授事实和数据的', typeA: 'N', typeB: 'S' },
+            { id: 64, text: '哪个是较高的赞誉，或称许为？', A: '一贯感性的人', B: '一贯理性的人', typeA: 'F', typeB: 'T' },
+            { id: 65, text: '你认为按照程序表做事', A: '有时是需要的，但一般来说你不大喜欢这样做', B: '大多数情况下是有帮助而且是你喜欢做的', typeA: 'P',
+                typeB: 'J' },
+            { id: 66, text: '和一群人在一起，你通常会选', A: '跟你很熟悉的个别人谈话', B: '参与大伙的谈话', typeA: 'I', typeB: 'E' },
+            { id: 67, text: '在社交聚会上，你会', A: '是说话很多的一个', B: '让别人多说话', typeA: 'E', typeB: 'I' },
+            { id: 68, text: '把周末期间要完成的事列成清单，这个主意会', A: '合你意', B: '使你提不起劲', typeA: 'J', typeB: 'P' },
+            { id: 69, text: '哪个是较高的赞誉，或称许为', A: '能干的', B: '富有同情心', typeA: 'T', typeB: 'F' },
+            { id: 70, text: '你通常喜欢', A: '事先安排你的社交约会', B: '随兴之所至做事', typeA: 'J', typeB: 'P' },
+            { id: 71, text: '总的说来，要做一个大型作业时，你会选', A: '边做边想该做什么', B: '首先把工作按步细分', typeA: 'P', typeB: 'J' },
+            { id: 72, text: '你能否滔滔不绝地与人聊天', A: '只限于跟你有共同兴趣的人', B: '几乎跟任何人都可以', typeA: 'I', typeB: 'E' },
+            { id: 73, text: '你会', A: '跟随一些证明有效的方法', B: '分析还有什么毛病，及针对尚未解决的难题', typeA: 'S', typeB: 'N' },
+            { id: 74, text: '为乐趣而阅读时，你会', A: '喜欢奇特或创新的表达方式', B: '喜欢作者直话直说', typeA: 'N', typeB: 'S' },
+            { id: 75, text: '你宁愿替哪一类上司（或者老师）工作？', A: '天性淳良，但常常前后不一的', B: '言词尖锐但永远合乎逻辑的', typeA: 'S',
+                typeB: 'N' },
+            { id: 76, text: '你做事多数是', A: '按当天心情去做', B: '照拟好的程序表去做', typeA: 'P', typeB: 'J' },
+            { id: 77, text: '你是否', A: '可以和任何人按需求从容地交谈', B: '只是对某些人或在某种情况下才可以畅所欲言', typeA: 'E', typeB: 'I' },
+            { id: 78, text: '要作决定时，你认为比较重要的是', A: '据事实衡量', B: '考虑他人的感受和意见', typeA: 'T', typeB: 'F' },
+
+            // ---- 第四部分 (79-93) ----
+            { id: 79, text: '', A: '想象的', B: '真实的', typeA: 'N', typeB: 'S' },
+            { id: 80, text: '', A: '仁慈慷慨的', B: '意志坚定的', typeA: 'F', typeB: 'T' },
+            { id: 81, text: '', A: '公正的', B: '有关怀心', typeA: 'T', typeB: 'F' },
+            { id: 82, text: '', A: '制作', B: '设计', typeA: 'S', typeB: 'N' },
+            { id: 83, text: '', A: '可能性', B: '必然性', typeA: 'N', typeB: 'S' },
+            { id: 84, text: '', A: '温柔', B: '力量', typeA: 'F', typeB: 'T' },
+            { id: 85, text: '', A: '实际', B: '多愁善感', typeA: 'T', typeB: 'F' },
+            { id: 86, text: '', A: '制造', B: '创造', typeA: 'S', typeB: 'N' },
+            { id: 87, text: '', A: '新颖的', B: '已知的', typeA: 'N', typeB: 'S' },
+            { id: 88, text: '', A: '同情', B: '分析', typeA: 'F', typeB: 'T' },
+            { id: 89, text: '', A: '坚持己见', B: '温柔有爱心', typeA: 'T', typeB: 'F' },
+            { id: 90, text: '', A: '具体的', B: '抽象的', typeA: 'S', typeB: 'N' },
+            { id: 91, text: '', A: '全心投入', B: '有决心的', typeA: 'F', typeB: 'T' },
+            { id: 92, text: '', A: '能干', B: '仁慈', typeA: 'T', typeB: 'F' },
+            { id: 93, text: '', A: '实际', B: '创新', typeA: 'S', typeB: 'N' }
+        ];
+
+        // ================================================================
+        //  2. 16 种人格类型数据
+        // ================================================================
+        const TYPES = {
+            ISTJ: {
+                name: '检查员型',
+                sub: '安静 · 严肃 · 可靠',
+                summary: '通过全面性和可靠性获得成功。实际，有责任感。决定有逻辑性，并一步步地朝着目标前进，不易分心。喜欢将工作、家庭和生活都安排得井井有条。重视传统和忠诚。',
+                desc: `严肃、安静，藉由集中心志与全力投入及可被信赖获致成功。行事务实、有序、实际、逻辑、真实及可信赖。十分留意且乐于任何事，工作、居家、生活均有良好组织及有序。负责任。照设定成效来作出决策且不畏阻挠与闲言会坚定为之。重视传统与忠诚。传统性的思考者或经理。`,
+                careers: '审计师、会计、财务经理、办公室行政管理、后勤和供应管理、中层经理、公务（法律、税务）执行人员、银行信贷员、成本估价师、保险精算师、税务经纪人、机械/电气工程师、计算机程序员、数据库管理员、地质/气象学家、法律研究者、律师、外科医生、药剂师、实验室技术人员、牙科医生、医学研究员等。'
+            },
+            ISFJ: {
+                name: '照顾者型',
+                sub: '安静 · 友善 · 尽责',
+                summary: '安静、友好、有责任感和良知。坚定地致力于完成他们的义务。全面、勤勉、精确，忠诚、体贴，留心和记得他们重视的人的小细节，关心他们的感受。努力把工作和家庭环境营造得有序而温馨。',
+                desc: `安静、和善、负责任且有良心。行事尽责投入。安定性高，常居项目工作或团体之安定力量。愿投入、吃苦及力求精确。兴趣通常不在于科技方面，对细节事务有耐心。忠诚、考虑周到、知性且会关切他人感受。致力于创构有序及和谐的工作与家庭环境。`,
+                careers: '行政管理人员、总经理助理、秘书、人事管理者、项目经理、物流经理、律师助手、外科医生、家庭医生、牙科医生、护士、药剂师、医学专家、营养学专家、顾问、零售店/精品店业主、大型商场/酒店管理人员、室内设计师等。'
+            },
+            INFJ: {
+                name: '博爱型',
+                sub: '理想 · 洞察 · 坚持',
+                summary: '寻求思想、关系、物质等之间的意义和联系。希望了解什么能够激励人，对人有很强的洞察力。有责任心，坚持自己的价值观。对于怎样更好的服务大众有清晰的远景。在对于目标的实现过程中有计划而且果断坚定。',
+                desc: `因为坚忍、创意及必须达成的意图而能成功。会在工作中投注最大的努力。默默强力的、诚挚的及用心的关切他人。因坚守原则而受敬重。提出造福大众利益的明确远景而为人所尊敬与追随。追求创见、关系及物质财物的意义及关联。想了解什么能激励别人及对他人具洞察力。光明正大且坚信其价值观。有组织且果断地履行其愿景。`,
+                careers: '心理咨询工作者、心理诊疗师、职业指导顾问、大学教师（人文学科/艺术类）、心理学/教育学/社会学/哲学等领域研究人员、作家、诗人、剧作家、电影编剧、电影导演、画家、雕塑家、音乐家、艺术顾问、建筑师、设计师等。'
+            },
+            INTJ: {
+                name: '专家型',
+                sub: '独立 · 远见 · 完美主义',
+                summary: '在实现自己的想法和达成自己的目标时有创新的想法和非凡的动力。能很快洞察到外界事物间的规律并形成长期的远景计划。一旦决定做一件事就会开始规划并直到完成为止。多疑、独立，对于自己和他人能力和表现的要求都非常高。',
+                desc: `具强大动力与本意来达成目的与创意。有宏大的愿景且能快速在众多外界事件中找出有意义的模范。对所承负职务，具良好能力于策划工作并完成。具怀疑心、挑剔性、独立性、果决，对专业水准及绩效要求高。`,
+                careers: '各类科学家、研究所研究人员、设计工程师、系统分析员、计算机程序师、研究开发部经理、各类技术顾问、技术专家、企业管理顾问、投资专家、法律顾问、医学专家、精神分析学家、经济学家、投资银行研究员、证券投资和金融分析员、投资银行家、财务计划人、企业并购专家、各类发明家、建筑师、社论作家、设计师、艺术家等。'
+            },
+            ISTP: {
+                name: '冒险家型',
+                sub: '冷静 · 务实 · 行动派',
+                summary: '灵活、忍耐力强，是个安静的观察者直到有问题发生，就会马上行动，找到实用的解决方法。分析事物运作的原理，能从大量的信息中很快的找到关键的症结所在。对于原因和结果感兴趣，用逻辑的方式处理问题，重视效率。',
+                desc: `冷静旁观者，安静、预留余地、弹性及会以无偏见的好奇心与未预期原始的幽默观察与分析。有兴趣于探索原因及效果，技术事件是为何及如何运作且使用逻辑的原理组构事实、重视效能。擅长于掌握问题核心及找出解决方式。分析成事的缘由且能实时由大量资料中找出实际问题的核心。`,
+                careers: '机械/电气/电子工程师、各类技术专家和技师、计算机硬件/系统集成专业人员、证券分析师、金融/财务顾问、经济学研究者、贸易商、商品经销商、产品代理商、警察、侦探、体育工作者、赛车手、飞行员、雕塑家、手工制作、画家等。'
+            },
+            ISFP: {
+                name: '艺术家型',
+                sub: '温和 · 敏感 · 审美',
+                summary: '安静、友好、敏感、和善。享受当前。喜欢有自己的空间，喜欢能按照自己的时间表工作。对于自己的价值观和自己觉得重要的人非常忠诚，有责任心。不喜欢争论和冲突。不会将自己的观念和价值观强加到别人身上。',
+                desc: `羞怯的、安宁和善地、敏感的、亲切的、且行事谦虚。喜于避开争论，不对他人强加已见或价值观。无意于领导却常是忠诚的追随者。办事不急躁，安于现状无意于以过度的急切或努力破坏现况，且非成果导向。喜欢有自有的空间及照自订的时程办事。`,
+                careers: '时装/首饰设计师、装潢/园艺设计师、陶器/乐器/卡通/漫画制作者、素描画家、舞蹈演员、画家、出诊医生、出诊护士、理疗师、牙科医生、个人健康和运动教练、餐饮业/娱乐业业主、旅行社销售人员、体育用品/个人理疗用品销售员等。'
+            },
+            INFP: {
+                name: '哲学家型',
+                sub: '理想 · 忠诚 · 内省',
+                summary: '理想主义，对于自己的价值观和自己觉得重要的人非常忠诚。希望外部的生活和自己内心的价值观是统一的。好奇心重，很快能看到事情的可能性，能成为实现想法的催化剂。寻求理解别人和帮助他们实现潜能。适应力强，灵活，善于接受，除非是有悖于自己的价值观的。',
+                desc: `安静观察者，具理想性与对其价值观及重要之人具忠诚心。希外在生活形态与内在价值观相吻合。具好奇心且很快能看出机会所在，常担负开发创意的触媒者。除非价值观受侵犯，行事会具弹性、适应力高且承受力强。具想了解及发展他人潜能的企图。想作太多且作事全神贯注。对所处境遇及拥有不太在意。具适应力、有弹性除非价值观受到威胁。`,
+                careers: '各类艺术家、插图画家、诗人、小说家、建筑师、设计师、文学编辑、艺术指导、记者、大学老师（人文类）、心理学工作者、心理辅导和咨询人员、社科类研究人员、社会工作者、教育顾问、图书管理者、翻译家等。'
+            },
+            INTP: {
+                name: '学者型',
+                sub: '理性 · 好奇 · 分析',
+                summary: '对于自己感兴趣的任何事物都寻求找到合理的解释。喜欢理论性的和抽象的事物，热衷于思考而非社交活动。安静、内向、灵活、适应力强。对于自己感兴趣的领域有超凡的集中精力深度解决问题的能力。多疑，有时会有点挑剔，喜欢分析。',
+                desc: `安静、自持、弹性及具适应力。特别喜爱追求理论与科学事理。习于以逻辑及分析来解决问题—问题解决者。最有兴趣于创意事务及特定工作，对聚会与闲聊无大兴趣。追求可发挥个人强烈兴趣的生涯。追求发展对有兴趣事务之逻辑解释。`,
+                careers: '软件设计员、系统分析师、计算机程序员、数据库管理、故障排除专家、大学教授、科研机构研究人员、数学家、物理学家、经济学家、考古学家、历史学家、证券分析师、金融投资顾问、律师、法律顾问、财务专家、侦探、各类发明家、作家、设计师、音乐家、艺术家、艺术鉴赏家等。'
+            },
+            ESTP: {
+                name: '挑战者型',
+                sub: '活力 · 务实 · 善交际',
+                summary: '灵活、忍耐力强，实际，注重结果。觉得理论和抽象的解释非常无趣。喜欢积极地采取行动解决问题。注重当前，自然不做作，享受和他人在一起的时刻。喜欢物质享受和时尚。学习新事物最有效的方式是通过亲身感受和练习。',
+                desc: `擅长现场实时解决问题—解决问题者。喜欢办事并乐于其中及过程。倾向于喜好技术事务及运动，交结同好友人。具适应性、容忍度、务实性；投注心力于会很快具成效工作。不喜欢冗长概念的解释及理论。最专精于可操作、处理、分解或组合的真实事务。`,
+                careers: '各类贸易商、批发商、中间商、零售商、房地产经纪人、保险经纪人、汽车销售人员、私家侦探、警察、餐饮/娱乐及其他各类服务业的业主/主管/特许经营者/自由职业者、股票经纪人、证券分析师、理财顾问、个人投资者、娱乐节目主持人、体育节目评论、脱口秀、音乐/舞蹈表演者、健身教练、体育工作者等。'
+            },
+            ESFP: {
+                name: '表演者型',
+                sub: '热情 · 友善 · 乐天',
+                summary: '外向、友好、接受力强。热爱生活、人类和物质上的享受。喜欢和别人一起将事情做成功。在工作中讲究常识和实用性，并使工作显得有趣。灵活、自然不做作，对于新的任何事物都能很快地适应。学习新事物最有效的方式是和他人一起尝试。',
+                desc: `外向、和善、接受性、乐于分享喜乐予他人。喜欢与他人一起行动且促成事件发生，在学习时亦然。知晓事件未来的发展并会热烈参与。最擅长于人际相处能力及具备完备常识，很有弹性能立即适应他人与环境。对生命、人、物质享受的热爱者。`,
+                careers: '精品店/商场销售人员、娱乐/餐饮业客户经理、房地产销售人员、汽车销售人员、市场营销人员（消费类产品）、广告企业中的设计师/创意人员/客户经理、时装设计和表演人员、摄影师、节目主持人、脱口秀演员、旅游企业中的销售/服务人员、导游、社区工作人员、自愿工作者、公共关系专家、健身和运动教练、医护人员等。'
+            },
+            ENFP: {
+                name: '公关型',
+                sub: '热情 · 创意 · 感染力',
+                summary: '热情洋溢、富有想象力。认为人生有很多的可能性。能很快地将事情和信息联系起来，然后很自信地根据自己的判断解决问题。总是需要得到别人的认可，也总是准备着给与他人赏识和帮助。灵活、自然不做作，有很强的即兴发挥的能力，言语流畅。',
+                desc: `充满热忱、活力充沛、聪明的、富想象力的，视生命充满机会但期能得自他人肯定与支持。几乎能达成所有有兴趣的事。对难题很快就有对策并能对有困难的人施予援手。依赖能改善的能力而无须预作规划准备。为达目的常能找出强制自己为之的理由。即兴执行者。`,
+                careers: '广告创意、广告撰稿人、市场营销和宣传策划、市场调研人员、艺术指导、公关专家、公司对外发言人、儿童教育老师、大学老师（人文类）、心理学工作者、心理辅导和咨询人员、职业规划顾问、社会工作者、人力资源专家、培训师、演讲家、记者（访谈类）、节目策划和主持人、专栏作家、剧作家、艺术指导、设计师、卡通制作者、电影/电视制片人等。'
+            },
+            ENTP: {
+                name: '智多星型',
+                sub: '机智 · 创新 · 辩才',
+                summary: '反应快、睿智，有激励别人的能力，警觉性强、直言不讳。在解决新的、具有挑战性的问题时机智而有策略。善于找出理论上的可能性，然后再用战略的眼光分析。善于理解别人。不喜欢例行公事，很少会用相同的方法做相同的事情，倾向于一个接一个的发展新的爱好。',
+                desc: `反应快、聪明、长于多样事务。具激励伙伴、敏捷及直言讳专长。会为了有趣对问题的两面加予争辩。对解决新及挑战性的问题富有策略，但会轻忽或厌烦经常的任务与细节。兴趣多元，易倾向于转移至新生的兴趣。对所想要的会有技巧地找出逻辑的理由。长于看清础他人，有智能去解决新或有挑战的问题。`,
+                careers: '投资顾问（房地产/金融/贸易/商业等）、各类项目的策划人和发起者、投资银行家、风险投资人、企业业主（新兴产业）、市场营销人员、各类产品销售经理、广告创意、艺术总监、访谈类节目主持人、制片人、公共关系专家、公司对外发言人、社团负责人、政治家等。'
+            },
+            ESTJ: {
+                name: '管家型',
+                sub: '务实 · 果断 · 组织者',
+                summary: '实际、现实主义。果断，一旦下决心就会马上行动。善于将项目和人组织起来将事情完成，并尽可能用最有效率的方法得到结果。注重日常的细节。有一套非常清晰的逻辑标准，有系统性地遵循，并希望他人也同样遵循。在实施计划时强而有力。',
+                desc: `务实、真实、事实倾向，具企业或技术天份。不喜欢抽象理论；最喜欢学习可立即运用事理。喜好组织与管理活动且专注以最有效率方式行事以达致成效。具决断力、关注细节且很快作出决策—优秀行政者。会忽略他人感受。喜作领导者或企业主管。`,
+                careers: '大/中型外资企业员工、业务经理、中层经理（多分布在财务/营运/物流采购/销售管理/项目管理/工厂管理/人事行政部门）、职业经理人、各类中小型企业主管和业主。'
+            },
+            ESFJ: {
+                name: '主人型',
+                sub: '热心 · 尽责 · 合作',
+                summary: '热心肠、有责任心、合作。希望周边的环境温馨而和谐，并为此果断地执行。喜欢和他人一起精确并及时地完成任务。事无巨细都会保持忠诚。能体察到他人在日常生活中的所需并竭尽全力帮助。希望自己和自己的所为能受到他人的认可和赏识。',
+                desc: `诚挚、爱说话、合作性高、受欢迎、光明正大的—天生的合作者及活跃的组织成员。重和谐且长于创造和谐。常作对他人有益事务。给予鼓励及称许会有更佳工作成效。最有兴趣于会直接及有形影响人们生活的事务。喜欢与他人共事去精确且准时地完成工作。`,
+                careers: '办公室行政或管理人员、秘书、总经理助理、项目经理、客户服务部人员、采购和物流管理人员、内科医生、牙科医生、护士、健康护理指导师、饮食学/营养学专家、小学教师（班主任）、学校管理者、银行/酒店/大型企业客户服务代表、客户经理、公共关系部主任、商场经理、餐饮业业主和管理人员等。'
+            },
+            ENFJ: {
+                name: '教导型',
+                sub: '热情 · 利他 · 领导力',
+                summary: '热情、为他人着想、易感应、有责任心。非常注重他人的感情、需求和动机。善于发现他人的潜能，并希望能帮助他们实现。能成为个人或群体成长和进步的催化剂。忠诚，对于赞扬和批评都会积极地回应。友善、好社交。在团体中能很好地帮助他人，并有鼓舞他人的领导能力。',
+                desc: `热忱、易感应及负责任的—具能鼓励他人的领导风格。对别人所想或希求会表达真正关切且切实用心去处理。能怡然且技巧性地带领团体讨论或演示文稿提案。爱交际、受欢迎及富同情心。对称许及批评很在意。喜欢带引别人且能使别人或团体发挥潜能。`,
+                careers: '人力资源培训主任、销售/沟通/团队培训员、职业指导顾问、心理咨询工作者、大学教师（人文学科类）、教育学/心理学研究人员、记者、撰稿人、节目主持人（新闻/采访类）、公共关系专家、社会活动家、文艺工作者、平面设计师、画家、音乐家等。'
+            },
+            ENTJ: {
+                name: '统帅型',
+                sub: '果断 · 远见 · 领袖',
+                summary: '坦诚、果断，有天生的领导能力。能很快看到公司/组织程序和政策中的不合理性和低效能性，发展并实施有效和全面的系统来解决问题。善于做长期的计划和目标的设定。通常见多识广，博览群书，喜欢拓广自己的知识面并将此分享给他人。在陈述自己的想法时非常强而有力。',
+                desc: `坦诚、具决策力的活动领导者。长于发展与实施广泛的系统以解决组织的问题。专精于具内涵与智能的谈话如对公众演讲。乐于经常吸收新知且能广开信息管道。易生过度自信，会强于表达自已创见。喜于长程策划及目标设定。`,
+                careers: '各类企业的高级主管、总经理、企业主、社会团体负责人、政治家、投资银行家、风险投资家、股票经纪人、公司财务经理、财务顾问、经济学家、企业管理顾问、企业战略顾问、项目顾问、专项培训师、律师、法官、知识产权专家、大学教师、科技专家等。'
+            }
+        };
+
+        // ================================================================
+        //  3. 应用状态
+        // ================================================================
+        const state = {
+            currentIndex: 0,
+            answers: new Array(QUESTIONS.length).fill(null), // null / 'A' / 'B'
+            scores: { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 },
+            finished: false
+        };
+
+        // DOM 引用
+        const $ = id => document.getElementById(id);
+        const startPage = $('startPage');
+        const questionPage = $('questionPage');
+        const resultPage = $('resultPage');
+        const headerProgress = $('headerProgress');
+        const progressFill = $('progressFill');
+        const qNumber = $('qNumber');
+        const qPart = $('qPart');
+        const qText = $('qText');
+        const qOptions = $('qOptions');
+        const prevBtn = $('prevBtn');
+        const nextBtn = $('nextBtn');
+        const startBtn = $('startBtn');
+        const restartBtn = $('restartBtn');
+        const toast = $('toast');
+
+        // ================================================================
+        //  4. 工具函数
+        // ================================================================
+        function showToast(msg, duration = 1800) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.remove('show'), duration);
+        }
+
+        function getPart(index) {
+            if (index < 26) return '第一部分';
+            if (index < 58) return '第二部分';
+            if (index < 78) return '第三部分';
+            return '第四部分';
+        }
+
+        function getPartShort(index) {
+            if (index < 26) return '1/4';
+            if (index < 58) return '2/4';
+            if (index < 78) return '3/4';
+            return '4/4';
+        }
+
+        function updateProgress() {
+            const total = QUESTIONS.length;
+            const done = state.answers.filter(a => a !== null).length;
+            const pct = Math.round((done / total) * 100);
+            headerProgress.textContent = `${done} / ${total}`;
+            progressFill.style.width = pct + '%';
+        }
+
+        // ================================================================
+        //  5. 渲染题目
+        // ================================================================
+        function renderQuestion() {
+            const idx = state.currentIndex;
+            const q = QUESTIONS[idx];
+            const answered = state.answers[idx];
+
+            qNumber.textContent = `第 ${q.id} 题`;
+            qPart.textContent = getPart(idx);
+
+            // 题目文本
+            let displayText = q.text;
+            // 如果题目文本为空（第二、四部分），显示选项关联
+            if (!displayText || displayText.trim() === '') {
+                displayText = '请选择更合你心意的词语：';
+            }
+            qText.textContent = displayText;
+
+            // 选项
+            qOptions.innerHTML = '';
+            const opts = [
+                { label: 'A', text: q.A, type: q.typeA },
+                { label: 'B', text: q.B, type: q.typeB }
+            ];
+            opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'q-option' + (answered === opt.label ? ' selected' : '');
+                btn.innerHTML = `<span class="label">${opt.label}</span> ${opt.text}`;
+                btn.dataset.value = opt.label;
+                btn.addEventListener('click', () => selectOption(opt.label));
+                qOptions.appendChild(btn);
+            });
+
+            // 导航按钮
+            prevBtn.disabled = (idx === 0);
+            const isLast = (idx === QUESTIONS.length - 1);
+            nextBtn.textContent = isLast ? '查看结果 📊' : '下一题 →';
+            nextBtn.disabled = (answered === null);
+
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateProgress();
+        }
+
+        function selectOption(label) {
+            const idx = state.currentIndex;
+            const prev = state.answers[idx];
+            if (prev === label) return;
+
+            // 更新答案
+            state.answers[idx] = label;
+
+            // 更新分数
+            const q = QUESTIONS[idx];
+            const oldType = prev === 'A' ? q.typeA : (prev === 'B' ? q.typeB : null);
+            const newType = label === 'A' ? q.typeA : q.typeB;
+            if (oldType && oldType !== newType) {
+                state.scores[oldType] = Math.max(0, state.scores[oldType] - 1);
+            }
+            state.scores[newType] = (state.scores[newType] || 0) + 1;
+
+            // 重新渲染当前题目
+            renderQuestion();
+
+            // 如果当前是最后一题，启用"查看结果"
+            if (idx === QUESTIONS.length - 1) {
+                nextBtn.disabled = false;
+            }
+            updateProgress();
+        }
+
+        // ================================================================
+        //  6. 导航
+        // ================================================================
+        function goPrev() {
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function goNext() {
+            const idx = state.currentIndex;
+            if (state.answers[idx] === null) {
+                showToast('请先选择 A 或 B');
+                return;
+            }
+            if (idx === QUESTIONS.length - 1) {
+                // 所有题目完成，计算结果
+                finishTest();
+                return;
+            }
+            state.currentIndex++;
+            renderQuestion();
+        }
+
+        // ================================================================
+        //  7. 计算 & 结果
+        // ================================================================
+        function finishTest() {
+            // 检查是否所有题目都已作答
+            const allDone = state.answers.every(a => a !== null);
+            if (!allDone) {
+                showToast('还有题目未作答，请完成全部 93 题');
+                return;
+            }
+
+            state.finished = true;
+
+            // 计算各维度得分
+            const scores = state.scores;
+            // E-I
+            const ei = scores.E - scores.I;
+            const sn = scores.S - scores.N;
+            const tf = scores.T - scores.F;
+            const jp = scores.J - scores.P;
+
+            // 确定类型 (同分规则: E=I→I, S=N→N, T=F→F, J=P→P)
+            let typeE = (ei > 0) ? 'E' : (ei < 0 ? 'I' : 'I');
+            let typeS = (sn > 0) ? 'S' : (sn < 0 ? 'N' : 'N');
+            let typeT = (tf > 0) ? 'T' : (tf < 0 ? 'F' : 'F');
+            let typeJ = (jp > 0) ? 'J' : (jp < 0 ? 'P' : 'P');
+
+            const typeCode = typeE + typeS + typeT + typeJ;
+
+            // 获取类型数据
+            const typeData = TYPES[typeCode];
+            if (!typeData) {
+                showToast('未能匹配到有效类型，请重试');
+                return;
+            }
+
+            // 显示结果
+            showResult(typeCode, typeData, { E: scores.E, I: scores.I, S: scores.S, N: scores.N, T: scores.T, F: scores.F,
+                J: scores.J, P: scores.P });
+        }
+
+        function showResult(code, data, scores) {
+            // 切换页面
+            startPage.classList.add('hidden');
+            questionPage.classList.add('hidden');
+            resultPage.classList.remove('hidden');
+
+            // 基本信息
+            $('resultType').textContent = code;
+            $('resultTypeName').textContent = data.name;
+            $('resultTypeSub').textContent = data.sub;
+            $('resultSummary').textContent = data.summary;
+
+            // 维度得分
+            const dims = [
+                { pair: 'E / I', left: 'E', right: 'I', lv: scores.E, rv: scores.I },
+                { pair: 'S / N', left: 'S', right: 'N', lv: scores.S, rv: scores.N },
+                { pair: 'T / F', left: 'T', right: 'F', lv: scores.T, rv: scores.F },
+                { pair: 'J / P', left: 'J', right: 'P', lv: scores.J, rv: scores.P }
+            ];
+            const dimContainer = $('resultDims');
+            dimContainer.innerHTML = '';
+            dims.forEach(d => {
+                const div = document.createElement('div');
+                div.className = 'dim';
+                const left = d.lv || 0;
+                const right = d.rv || 0;
+                const total = left + right || 1;
+                const pctL = Math.round((left / total) * 100);
+                const pctR = Math.round((right / total) * 100);
+                const hl = left >= right ? d.left : d.right;
+                div.innerHTML = `
+                    <div class="pair">${d.left} <span class="hl">${hl}</span> ${d.right}</div>
+                    <div class="scores">${d.left} ${pctL}% · ${d.right} ${pctR}%</div>
+                `;
+                dimContainer.appendChild(div);
+            });
+
+            // 详细描述
+            const detail = $('resultDetail');
+            detail.innerHTML = `
+                <h4>📖 详细描述</h4>
+                <p>${data.desc}</p>
+                <h4>💼 适合职业领域</h4>
+                <p>${data.careers}</p>
+            `;
+
+            // 隐藏进度条（结果页不需要）
+            progressFill.style.width = '100%';
+            headerProgress.textContent = '✓ 完成';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================================================================
+        //  8. 重新开始
+        // ================================================================
+        function resetTest() {
+            state.currentIndex = 0;
+            state.answers = new Array(QUESTIONS.length).fill(null);
+            state.scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            state.finished = false;
+
+            resultPage.classList.add('hidden');
+            startPage.classList.remove('hidden');
+            questionPage.classList.add('hidden');
+            updateProgress();
+            progressFill.style.width = '0%';
+            headerProgress.textContent = '0 / 93';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================================================================
+        //  9. 初始化 & 事件绑定
+        // ================================================================
+        function init() {
+            startBtn.addEventListener('click', () => {
+                startPage.classList.add('hidden');
+                questionPage.classList.remove('hidden');
+                state.currentIndex = 0;
+                renderQuestion();
+            });
+
+            prevBtn.addEventListener('click', goPrev);
+            nextBtn.addEventListener('click', goNext);
+            restartBtn.addEventListener('click', resetTest);
+
+            // 键盘快捷键支持（移动端不需要）
+            updateProgress();
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
